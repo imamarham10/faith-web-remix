@@ -10,7 +10,7 @@ import {
   Settings,
 } from "lucide-react";
 import type { AudioUrl, QuranReciter } from "~/types";
-import { track } from "~/lib/analytics";
+import { trackOnce } from "~/lib/analytics";
 
 interface AudioPlayerProps {
   audioUrls: AudioUrl[];
@@ -36,9 +36,6 @@ export function AudioPlayer({
   onReciterChange,
 }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  // audio_play means "recitation of this surah was started", so it reports once
-  // per surah — not on every verse auto-advance or resume.
-  const trackedSurah = useRef<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -130,15 +127,14 @@ export function AudioPlayer({
         .then(() => {
           setIsPlaying(true);
           setIsLoading(false);
-          if (trackedSurah.current !== surahName) {
-            trackedSurah.current = surahName;
-            // AudioPlayer is mounted only by the Quran route today.
-            track("audio_play", {
-              scripture: "quran",
-              reference: surahName,
-              verse: currentVerseNumber,
-            });
-          }
+          // "recitation of this surah was started" — once per surah, not on
+          // every verse auto-advance, resume, or player close/reopen.
+          // AudioPlayer is mounted only by the Quran route today.
+          trackOnce(`audio_play:quran:${surahName}`, "audio_play", {
+            scripture: "quran",
+            reference: surahName,
+            verse: currentVerseNumber,
+          });
         })
         .catch((err) => {
           console.warn("Audio play failed:", err?.name, err?.message);

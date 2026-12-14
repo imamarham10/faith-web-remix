@@ -22,7 +22,7 @@ import type { Surah, Verse, QuranTranslationInfo, QuranReciter, AudioUrl, Script
 import { JsonLd } from "~/components/JsonLd";
 import { PremiumBadge } from "~/components/PremiumGate";
 import { AudioPlayer } from "~/components/AudioPlayer";
-import { track } from "~/lib/analytics";
+import { track, trackOnce } from "~/lib/analytics";
 
 const SCRIPT_OPTIONS: { value: ScriptType; label: string }[] = [
   { value: 'simple', label: 'Simple' },
@@ -92,12 +92,16 @@ export default function SurahDetailPage() {
   const [allVersesLoaded, setAllVersesLoaded] = useState(!loaderData?.hasMore);
   const [loadingMore, setLoadingMore] = useState(false);
 
-  // Surahs are this scripture's chapters. Fires on client-side surah switches
-  // too, since the route does not remount between them.
+  // Surahs are this scripture's chapters. Gated on verses being present so a
+  // surah that failed to load is not counted as opened, and keyed so the
+  // incremental "load more verses" fetches cannot re-report the same surah.
   useEffect(() => {
-    if (!surahId) return;
-    track("scripture_chapter_open", { scripture: "quran", chapter: Number(surahId) });
-  }, [surahId]);
+    if (!surahId || verses.length === 0) return;
+    trackOnce(`chapter_open:quran:${surahId}`, "scripture_chapter_open", {
+      scripture: "quran",
+      chapter: Number(surahId),
+    });
+  }, [surahId, verses.length]);
 
   // Script selector state
   const [selectedScript, setSelectedScript] = useState<ScriptType>('simple');

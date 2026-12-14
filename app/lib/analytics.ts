@@ -45,10 +45,17 @@ type EventMap = {
   subscribe_failed: { plan: Plan; reason: string };
   subscribe_cancelled: Record<string, never>;
 
-  /** A scripture chapter was opened. `scripture` is a slug: quran, bhagavad-gita, ramayana. */
+  /**
+   * A scripture chapter was *displayed* — fired once its verses are on screen,
+   * not merely when the route was entered, so a failed load does not count.
+   * `scripture` is a slug: quran, bhagavad-gita, ramayana-bala-kanda.
+   */
   scripture_chapter_open: { scripture: string; chapter: number };
-  /** Recitation/narration playback actually started (not merely requested). */
-  audio_play: { scripture: string; reference: string; verse: number };
+  /**
+   * Recitation/narration playback actually started (not merely requested).
+   * `verse` is omitted for whole-chapter narration, which has no single verse.
+   */
+  audio_play: { scripture: string; reference: string; verse?: number };
   bookmark_add: { scripture: string; reference: string };
 };
 
@@ -60,6 +67,26 @@ export function track<K extends keyof EventMap>(name: K, params: EventMap[K]): v
   if (typeof window === "undefined") return;
   if (typeof window.gtag !== "function") return;
   window.gtag("event", name, params);
+}
+
+/**
+ * Keys already reported during this page load. Module-level rather than a
+ * component ref, so closing and reopening a player — or remounting any other
+ * component — does not report the same thing twice. Only ever touched on the
+ * client, so an SSR server process cannot leak one visitor's keys to the next.
+ */
+const reported = new Set<string>();
+
+/** Like `track`, but at most once per `key` for the life of this page load. */
+export function trackOnce<K extends keyof EventMap>(
+  key: string,
+  name: K,
+  params: EventMap[K],
+): void {
+  if (typeof window === "undefined") return;
+  if (reported.has(key)) return;
+  reported.add(key);
+  track(name, params);
 }
 
 /** Convenience wrapper so callers don't rebuild the GA4 items array by hand. */
