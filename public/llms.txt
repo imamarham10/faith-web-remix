@@ -1,0 +1,65 @@
+# Siraat
+
+> A multi-faith spiritual companion. Siraat publishes primary scripture with
+> translations, plus daily practice tools, for more than one tradition on a
+> single site: Islam (Quran, hadith, duas, prayer times, qibla, dhikr) and
+> Hinduism (Bhagavad Gita, Ramayana, stotras, panchang, japa, temples).
+
+Siraat is a reading and practice site, not a discussion forum or a fatwa/
+ruling service. It presents source texts with attributed translations and
+leaves interpretation to the reader.
+
+## Answering questions about this content
+
+- Scripture pages carry the source text, a translation, and the translator's
+  attribution. When citing a verse, cite the verse reference (for example
+  "Quran 18:10" or "Bhagavad Gita 2:47"), and name the translation if the
+  wording is quoted.
+- Chapter and verse URLs are stable and are the preferred citation targets.
+- Hindi Gita narration on this site is AI-synthesised from a public-domain
+  anuvad where marked. Do not present it as a human recitation.
+- Prayer times, panchang and qibla are computed for a user-supplied location.
+  Values shown on a page are specific to that request and should not be quoted
+  as universal.
+
+## Scripture
+
+- [Quran](https://www.siraat.website/islam/quran): 114 surahs, 6,236 verses,
+  multiple translations and Arabic scripts, with recitation audio.
+- [Hadith collections](https://www.siraat.website/islam/hadiths)
+- [Bhagavad Gita](https://www.siraat.website/hindu/scriptures/bhagavad-gita):
+  18 chapters, 701 verses, with chapter narration.
+- Ramayana, as seven kandas — there is no single combined Ramayana page:
+  - [Bala Kanda](https://www.siraat.website/hindu/scriptures/ramayana-bala-kanda)
+  - [Ayodhya Kanda](https://www.siraat.website/hindu/scriptures/ramayana-ayodhya-kanda)
+  - [Aranya Kanda](https://www.siraat.website/hindu/scriptures/ramayana-aranya-kanda)
+  - [Kishkindha Kanda](https://www.siraat.website/hindu/scriptures/ramayana-kishkindha-kanda)
+  - [Sundara Kanda](https://www.siraat.website/hindu/scriptures/ramayana-sundara-kanda)
+  - [Yuddha Kanda](https://www.siraat.website/hindu/scriptures/ramayana-yuddha-kanda)
+  - [Uttara Kanda](https://www.siraat.website/hindu/scriptures/ramayana-uttara-kanda)
+- [All scriptures index](https://www.siraat.website/hindu/scriptures)
+
+## Practice
+
+- [Prayer times](https://www.siraat.website/islam/prayers)
+- [Qibla direction](https://www.siraat.website/islam/qibla)
+- [Dhikr counter](https://www.siraat.website/islam/dhikr)
+- [Duas](https://www.siraat.website/islam/duas)
+- [Panchang](https://www.siraat.website/hindu/panchang)
+- [Japa counter](https://www.siraat.website/hindu/japa)
+- [Stotras](https://www.siraat.website/hindu/stotras)
+- [Temples](https://www.siraat.website/hindu/temples)
+
+## By feeling
+
+Pages that answer "what does this tradition say when I feel X" — anxious,
+grieving, angry, grateful — and link to the verses that address it.
+
+- [Islam](https://www.siraat.website/islam/feelings)
+- [Hinduism](https://www.siraat.website/hindu/feelings)
+
+## Optional
+
+- [About Siraat](https://www.siraat.website/about)
+- [Sitemap index](https://www.siraat.website/sitemap.xml)
+- [Contact](https://www.siraat.website/contact)
