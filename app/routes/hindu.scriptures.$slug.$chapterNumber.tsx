@@ -20,6 +20,7 @@ import { hinduScripturesAPI } from "~/services/api";
 import { useAuth } from "~/contexts/AuthContext";
 import { JsonLd } from "~/components/JsonLd";
 import { HINDU_OG_TAGS } from "~/utils/hinduSeo";
+import { track as trackEvent } from "~/lib/analytics";
 
 // ---------- Types ----------
 
@@ -166,6 +167,16 @@ export default function ScriptureChapterPage() {
   const [toastMessage, setToastMessage] = useState("");
   const [highlightedVerse, setHighlightedVerse] = useState<number | null>(null);
 
+  // One chapter_open per chapter actually viewed, including client-side
+  // navigation between chapters (which does not remount this route).
+  useEffect(() => {
+    if (!slug || !chapterNumber) return;
+    trackEvent("scripture_chapter_open", {
+      scripture: slug,
+      chapter: Number(chapterNumber),
+    });
+  }, [slug, chapterNumber]);
+
   // Chapter narration (audio)
   const [audioTracks, setAudioTracks] = useState<ChapterAudio[]>([]);
   const [playerOpen, setPlayerOpen] = useState(false);
@@ -279,6 +290,7 @@ export default function ScriptureChapterPage() {
         setToastMessage("Bookmark removed");
       } else {
         await hinduScripturesAPI.addBookmark(verse.id);
+        trackEvent("bookmark_add", { scripture: slug ?? "", reference: `${chapterNumber}:${verse.verseNumber}` });
         setBookmarkedIds((prev) => new Set(prev).add(verse.id));
         setToastMessage("Verse saved to bookmarks");
       }
@@ -567,6 +579,8 @@ export default function ScriptureChapterPage() {
           trackIndex={trackIndex}
           onTrackChange={setTrackIndex}
           chapterLabel={`Chapter ${chapter?.chapterNumber ?? ""} · ${chapter?.nameEnglish ?? ""}`}
+          scripture={slug ?? ""}
+          chapter={chapterNum}
           onClose={() => setPlayerOpen(false)}
         />
       )}
@@ -594,12 +608,16 @@ function ChapterAudioBar({
   trackIndex,
   onTrackChange,
   chapterLabel,
+  scripture,
+  chapter,
   onClose,
 }: {
   tracks: ChapterAudio[];
   trackIndex: number;
   onTrackChange: (i: number) => void;
   chapterLabel: string;
+  scripture: string;
+  chapter: number;
   onClose: () => void;
 }) {
   const track = tracks[trackIndex];
@@ -609,6 +627,9 @@ function ChapterAudioBar({
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
   const [failed, setFailed] = useState(false);
+  // audio_play should mean "this narration was heard", not "resume was pressed",
+  // so each track reports at most once.
+  const trackedTrackUrl = useRef<string | null>(null);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -637,7 +658,13 @@ function ChapterAudioBar({
         ref={audioRef}
         src={track.url}
         preload="metadata"
-        onPlay={() => setPlaying(true)}
+        onPlay={() => {
+          setPlaying(true);
+          if (trackedTrackUrl.current !== track.url) {
+            trackedTrackUrl.current = track.url;
+            trackEvent("audio_play", { scripture, reference: chapterLabel, verse: chapter });
+          }
+        }}
         onPause={() => setPlaying(false)}
         onWaiting={() => setBuffering(true)}
         onCanPlay={() => setBuffering(false)}

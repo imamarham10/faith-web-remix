@@ -5,6 +5,7 @@ import { useAuth } from "~/contexts/AuthContext";
 import { subscriptionAPI } from "~/services/api";
 import { ENV } from "~/utils/env";
 import { JsonLd } from "~/components/JsonLd";
+import { track, trackPurchase } from "~/lib/analytics";
 
 declare global {
   interface Window {
@@ -75,6 +76,7 @@ export default function SubscribePage() {
   const handleSubscribe = async (plan: Plan) => {
     setError("");
     setLoading(true);
+    track("subscribe_started", { plan });
 
     try {
       const loaded = await loadRazorpayScript();
@@ -120,6 +122,10 @@ export default function SubscribePage() {
             if (accessToken) localStorage.setItem("accessToken", accessToken);
             if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
 
+            // Revenue is only booked once the server has verified the signature,
+            // so this sits after verify() rather than in Razorpay's handler entry.
+            trackPurchase(plan, response.razorpay_payment_id);
+
             // Refresh auth context — new JWT has premium_user role
             await refreshUser();
           } catch {
@@ -133,6 +139,10 @@ export default function SubscribePage() {
       rzp.on("payment.failed", (response: any) => {
         const description =
           response?.error?.description || "Payment failed. Please try again.";
+        track("subscribe_failed", {
+          plan,
+          reason: response?.error?.reason || response?.error?.code || "unknown",
+        });
         setError(description);
         setLoading(false);
       });
@@ -155,6 +165,7 @@ export default function SubscribePage() {
 
     try {
       await subscriptionAPI.cancel();
+      track("subscribe_cancelled", {});
       window.location.reload();
     } catch (err: any) {
       const message =

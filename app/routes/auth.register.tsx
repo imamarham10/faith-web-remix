@@ -17,6 +17,7 @@ import { useAuth } from "~/contexts/AuthContext";
 import { useFaith } from "~/contexts/FaithContext";
 import { FAITH_CONFIGS, FAITH_KEYS, type FaithKey } from "~/utils/faithConfig";
 import { AUTH_THEMES, resolveAuthFaith } from "~/utils/authTheme";
+import { track } from "~/lib/analytics";
 
 const registerSchema = z
   .object({
@@ -115,6 +116,8 @@ export default function RegisterPage() {
         data.phone,
         data.faith,
       );
+      // `data.faith` is deliberately not sent as an event param — see lib/analytics.ts.
+      track("sign_up", { method: "password" });
       navigate(FAITH_CONFIGS[data.faith].pathPrefix);
     } catch (err: any) {
       const msg = err.response?.data?.message;

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Loader2, ArrowRight, Mail, Lock } from "lucide-react";
 import { useAuth } from "~/contexts/AuthContext";
 import { AUTH_THEMES, resolveAuthFaith } from "~/utils/authTheme";
+import { track } from "~/lib/analytics";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -53,6 +54,7 @@ export default function LoginPage() {
     try {
       setError("");
       await login(data.email, data.password);
+      track("login", { method: "password" });
       navigate("/");
     } catch (err: any) {
       if (err.response) {
