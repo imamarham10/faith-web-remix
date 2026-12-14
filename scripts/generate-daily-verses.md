@@ -21,8 +21,11 @@ nobody catches in review.
      pushes the tradition chooser below the fold, which defeats the point of the
      change. Check the printed length before committing to a verse.
 
-2. Fetch and inspect candidates (`API` is the base URL the client bundle uses —
-   `https://unified-faith-service.vercel.app` at time of writing):
+2. Fetch and inspect candidates. `API` is the backend base URL. It is **not** in
+   this repo — it comes from `VITE_API_BASE_URL`, set in the Vercel project. The
+   value below was read out of the deployed client bundle on 2026-12-14, so treat
+   it as a snapshot rather than canonical, and re-check it if the backend moves:
+   `https://unified-faith-service.vercel.app`
 
    ```bash
    curl -s "$API/api/v1/islam/quran/surah/94" | python3 -m json.tool | less

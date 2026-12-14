@@ -57,6 +57,15 @@ type EventMap = {
    */
   audio_play: { scripture: string; reference: string; verse?: number };
   bookmark_add: { scripture: string; reference: string };
+
+  /**
+   * The landing page's verse-of-the-day action was used. Distinct from
+   * `scripture_chapter_open`, which also fires for everyone who reaches a
+   * chapter by any other route — without this, a click on the new hero is
+   * indistinguishable from any other arrival, and D1 of the
+   * activation-retention plan ships unmeasurable.
+   */
+  daily_verse_open: { reference: string };
 };
 
 /**
