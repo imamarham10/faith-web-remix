@@ -1,9 +1,8 @@
 import { useEffect } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLoaderData } from "react-router";
 import {
   ArrowRight,
   ArrowUpRight,
-  Sparkles,
   Sunrise,
   BookOpen,
   CalendarHeart,
@@ -17,6 +16,17 @@ import {
 import { useFaith } from "~/contexts/FaithContext";
 import { useAuth } from "~/contexts/AuthContext";
 import { FAITH_CONFIGS, type FaithKey } from "~/utils/faithConfig";
+import { getDailyVerse } from "~/utils/dailyVerse";
+
+/**
+ * The verse is chosen on the server so the render and the hydration agree.
+ * Choosing it in the component would pick on the visitor's local date, which
+ * is a different day from the server's for anyone east of UTC late at night.
+ * Pure computation over static data — no API call, nothing to slow `/` down.
+ */
+export function loader() {
+  return { verse: getDailyVerse() };
+}
 
 /* ────────────── Faith portals — the hero's primary CTA ──────────────
    Two equal doors. Each carries its own accent so neither tradition reads
@@ -122,6 +132,7 @@ function LiveDot({ className = "" }: { className?: string }) {
 }
 
 export default function Landing() {
+  const { verse } = useLoaderData<typeof loader>();
   const { setFaith, config } = useFaith();
   const { isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
@@ -149,25 +160,63 @@ export default function Landing() {
       <section className="relative overflow-hidden bg-hero-neutral text-white pattern-stars">
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
-        <div className="relative container-faith pt-24 md:pt-32 pb-24 md:pb-36">
+        <div className="relative container-faith pt-12 md:pt-16 pb-20 md:pb-28">
           <div className="max-w-4xl mx-auto text-center">
-            <BrushArc className="w-24 h-9 mx-auto mb-7 text-white/55" />
+            <BrushArc className="w-20 h-7 mx-auto mb-5 text-white/55" />
 
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] backdrop-blur-md border border-white/10 text-white/85 text-[0.6875rem] font-semibold uppercase tracking-[0.18em]">
-              <Sparkles size={13} className="text-[#E0B470]" />
-              Multi-faith spiritual companion
-            </span>
+            {/* The verse leads. A visitor should meet scripture before they
+                meet a pitch — the whole point of team/activation-retention-plan.md
+                D1. The headline and the chooser follow, still above the fold. */}
+            <figure className="max-w-2xl mx-auto mb-9">
+              <p
+                dir={verse.scriptDir}
+                lang={verse.faith === "muslim" ? "ar" : "sa"}
+                className={`text-white mb-4 whitespace-pre-line ${
+                  verse.faith === "muslim"
+                    ? "text-[1.75rem] sm:text-[2.125rem] leading-[1.9]"
+                    : "text-[1.375rem] sm:text-[1.625rem] leading-[1.75]"
+                }`}
+                style={
+                  verse.faith === "hindu"
+                    ? { fontFamily: "var(--font-devanagari)" }
+                    : undefined
+                }
+              >
+                {verse.script}
+              </p>
 
-            <h1 className="font-playfair text-[2.75rem] sm:text-6xl md:text-[4.5rem] font-bold leading-[1.02] tracking-[-0.02em] mt-7 mb-7">
-              A daily companion,
-              <br className="hidden sm:block" />{" "}
-              built for <span className="text-gradient-warm">every faith</span>.
+              <blockquote className="font-playfair text-[1.25rem] sm:text-[1.5rem] md:text-[1.75rem] leading-[1.45] tracking-[-0.01em] text-white/95">
+                “{verse.translation}”
+              </blockquote>
+
+              <figcaption className="mt-4 text-[0.8125rem] text-white/50">
+                <span className="text-[#E0B470]/90">{verse.reference}</span>
+                <span className="text-white/25"> · </span>
+                <span>tr. {verse.translator}</span>
+              </figcaption>
+
+              <Link
+                to={verse.href}
+                prefetch="intent"
+                onClick={() => handlePick(verse.faith)}
+                className="group inline-flex items-center gap-2 mt-6 px-5 py-2.5 rounded-full bg-white text-[#191410] text-sm font-semibold transition-all duration-300 cursor-pointer hover:bg-white/90 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E0B470]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#191410]"
+              >
+                {verse.cta}
+                <ArrowRight
+                  size={16}
+                  strokeWidth={2}
+                  className="transition-transform duration-300 group-hover:translate-x-0.5"
+                />
+              </Link>
+            </figure>
+
+            <h1 className="font-playfair text-[1.75rem] sm:text-[2.25rem] md:text-[2.75rem] font-bold leading-[1.1] tracking-[-0.02em] mb-3">
+              A daily companion, built for{" "}
+              <span className="text-gradient-warm">every faith</span>.
             </h1>
 
-            <p className="text-white/65 text-base md:text-[1.0625rem] leading-relaxed max-w-xl mx-auto mb-12">
-              One thoughtful platform — built tradition by tradition, for the
-              way you actually practice. Two traditions live today. Pick where
-              you begin.
+            <p className="text-white/60 text-[0.9375rem] leading-relaxed max-w-lg mx-auto mb-8">
+              Two traditions live today. Pick where you begin.
             </p>
 
             {/* Faith portals — two equal doors */}
