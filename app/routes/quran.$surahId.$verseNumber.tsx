@@ -8,6 +8,8 @@ import {
   Headphones,
 } from "lucide-react";
 import { JsonLd } from "~/components/JsonLd";
+import { ShareVerseButton } from "~/components/share/ShareVerseButton";
+import { cardAttribution } from "~/components/share/attribution";
 import { ISLAM_OG_TAGS } from "~/utils/islamSeo";
 
 // ---------- Types ----------
@@ -113,6 +115,23 @@ export default function QuranVersePage() {
   const ref = `${verse.surahId}:${verse.verseNumber}`;
   const surahHref = `/islam/quran/${verse.surahId}`;
   const translation = verse.translations?.[0];
+
+  /**
+   * Cards carry Pickthall, not whatever the page is showing. The default
+   * translation here is Saheeh International, which is under copyright — we may
+   * render it on a page we control, but not bake it into an image that travels
+   * off the site and cannot be withdrawn.
+   *
+   * Matched by `authorName`, never by index, and with no fallback: if an ayah
+   * has no Pickthall entry the share button is not offered at all. Falling back
+   * to `translations[0]` would silently reintroduce exactly the text this line
+   * exists to avoid — and this API has already been seen returning Arabic in an
+   * English translator's slot, so index-based selection is unsafe anyway.
+   */
+  const cardTranslation = verse.translations?.find(
+    (t) => t.authorName === "Pickthall",
+  );
+  const cardCredit = cardAttribution(cardTranslation?.authorName);
   const prev = verse.context?.prev;
   const next = verse.context?.next;
 
@@ -212,6 +231,22 @@ export default function QuranVersePage() {
               <p className="mt-2 text-xs text-text-muted">
                 — {translation.authorName}
               </p>
+            </div>
+          )}
+
+          {cardTranslation && cardCredit && (
+            <div className="mt-8 pt-6 border-t border-border-light flex justify-center">
+              <ShareVerseButton
+                surface="quran_verse"
+                faith="islam"
+                scriptText={verse.textArabic}
+                transliteration={verse.transliteration?.text}
+                translation={cardTranslation.text}
+                attribution={cardCredit}
+                reference={`Quran ${ref}`}
+                fileStem={`quran-${verse.surahId}-${verse.verseNumber}`}
+                pageUrl={`${APP_URL}${surahHref}/${verse.verseNumber}`}
+              />
             </div>
           )}
         </article>

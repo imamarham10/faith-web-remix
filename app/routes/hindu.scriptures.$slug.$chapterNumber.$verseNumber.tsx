@@ -8,6 +8,8 @@ import {
   Headphones,
 } from "lucide-react";
 import { JsonLd } from "~/components/JsonLd";
+import { ShareVerseButton } from "~/components/share/ShareVerseButton";
+import { cardAttribution } from "~/components/share/attribution";
 import { HINDU_OG_TAGS } from "~/utils/hinduSeo";
 
 // ---------- Types ----------
@@ -193,6 +195,14 @@ export default function GitaVersePage() {
   const ref = `${chapter.chapterNumber}.${verse.verseNumber}`;
   const chapterHref = `/hindu/scriptures/${slug}/${chapter.chapterNumber}`;
 
+  /**
+   * This route serves every Hindu text, not just the Gita — Swarupananda for
+   * the Gita, M.N. Dutt for the seven Ramayana kandas — so the card cannot
+   * assume a translator. `cardAttribution` is the gate: a text whose translator
+   * is not on the redistributable list simply gets no share button.
+   */
+  const cardCredit = cardAttribution(english?.authorName);
+
   return (
     <div className="min-h-screen bg-[#FBF6EC] pb-12">
       <JsonLd
@@ -303,6 +313,23 @@ export default function GitaVersePage() {
               {english.authorName && (
                 <p className="mt-2 text-xs text-[#6B5642]">— {english.authorName}</p>
               )}
+            </div>
+          )}
+
+          {english && cardCredit && (
+            <div className="mt-8 pt-6 border-t border-[#EEDFD4] flex justify-center">
+              <ShareVerseButton
+                surface="gita_verse"
+                faith="hindu"
+                scriptText={verse.sanskritText}
+                transliteration={verse.transliteration}
+                translation={english.text}
+                attribution={cardCredit}
+                reference={`${textName} ${ref}`}
+                fileStem={`${slug}-${chapter.chapterNumber}-${verse.verseNumber}`}
+                pageUrl={`${APP_URL}${chapterHref}/${verse.verseNumber}`}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold cursor-pointer bg-[#6B1F2A]/5 text-[#6B1F2A] hover:bg-[#6B1F2A]/10 transition-colors disabled:opacity-60"
+              />
             </div>
           )}
         </article>

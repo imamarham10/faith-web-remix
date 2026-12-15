@@ -66,6 +66,22 @@ type EventMap = {
    * activation-retention plan ships unmeasurable.
    */
   daily_verse_open: { reference: string };
+
+  /**
+   * GA4 recommended name, per this file's deviation rule. A scripture card was
+   * actually handed off — the share sheet accepted it, or the PNG was saved —
+   * never merely that the button was pressed.
+   *
+   * `reference` is a scripture citation ("Quran 2:153"), and on a feelings card
+   * it is still the citation, never the emotion slug. A share event that
+   * recorded which feeling someone was looking for would be exactly the
+   * religious/emotional profiling the header forbids.
+   */
+  share: {
+    surface: "quran_verse" | "gita_verse" | "feeling";
+    reference: string;
+    method: "web_share" | "download" | "whatsapp";
+  };
 };
 
 /**

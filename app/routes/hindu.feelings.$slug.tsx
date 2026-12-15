@@ -4,6 +4,8 @@ import type { LoaderFunctionArgs } from "react-router";
 import { ArrowLeft, AlertTriangle, BookOpen, Loader2, Sparkles } from "lucide-react";
 import { hinduFeelingsAPI } from "~/services/api";
 import { JsonLd } from "~/components/JsonLd";
+import { ShareVerseButton } from "~/components/share/ShareVerseButton";
+import { cardAttribution } from "~/components/share/attribution";
 import { HINDU_OG_TAGS } from "~/utils/hinduSeo";
 
 // ---------- Types ----------
@@ -223,6 +225,15 @@ export default function HinduEmotionDetailPage() {
             const textSlug = verse?.text?.slug || "bhagavad-gita";
             const textName = verse?.text?.nameEnglish || "Bhagavad Gita";
             const translation = verse?.translations?.[0];
+            /**
+             * The card's English, gated by the redistributable-translator list.
+             * Picked by language rather than by index because `translations[0]`
+             * is whatever the API happened to order first.
+             */
+            const cardEnglish = verse?.translations?.find(
+              (t) => t.languageCode === "en",
+            );
+            const cardCredit = cardAttribution(cardEnglish?.authorName);
             return (
               <article
                 key={remedy.id}
@@ -283,6 +294,30 @@ export default function HinduEmotionDetailPage() {
                       <BookOpen size={14} />
                       {textName} {chapterNumber}.{verse.verseNumber}
                     </Link>
+                  )}
+
+                  {/*
+                    Every identifier on the card and in its filename comes from
+                    the scripture citation, never from the route's `slug` — that
+                    param is the *feeling*, and `grieving-2-47.png` would carry a
+                    reader's emotional state into every chat it was forwarded to.
+                    The same rule keeps the emotion out of the `share` event.
+                  */}
+                  {cardEnglish && cardCredit && chapterNumber != null && (
+                    <div className="pt-5 border-t border-[#F1E7D2] flex justify-center">
+                      <ShareVerseButton
+                        surface="feeling"
+                        faith="hindu"
+                        scriptText={verse?.sanskritText}
+                        transliteration={verse?.transliteration}
+                        translation={cardEnglish.text}
+                        attribution={cardCredit}
+                        reference={`${textName} ${chapterNumber}.${verse.verseNumber}`}
+                        fileStem={`${textSlug}-${chapterNumber}-${verse.verseNumber}`}
+                        pageUrl={`https://www.siraat.website/hindu/scriptures/${textSlug}/${chapterNumber}/${verse.verseNumber}`}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold cursor-pointer bg-[#6B1F2A]/5 text-[#6B1F2A] hover:bg-[#6B1F2A]/10 transition-colors disabled:opacity-60"
+                      />
+                    </div>
                   )}
                 </div>
               </article>
