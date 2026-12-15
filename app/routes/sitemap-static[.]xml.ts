@@ -28,6 +28,7 @@ const STATIC_PAGES: Array<{ path: string; lastmod: string; priority: string; cha
   { path: "/privacy", lastmod: RELEASE_DATE, priority: "0.3", changefreq: "yearly" },
   { path: "/terms", lastmod: RELEASE_DATE, priority: "0.3", changefreq: "yearly" },
   { path: "/contact", lastmod: RELEASE_DATE, priority: "0.4", changefreq: "monthly" },
+  { path: "/delete-account", lastmod: RELEASE_DATE, priority: "0.3", changefreq: "yearly" },
   { path: "/islam/hadiths", lastmod: RELEASE_DATE, priority: "0.9", changefreq: "weekly" },
   { path: "/subscribe", lastmod: RELEASE_DATE, priority: "0.5", changefreq: "monthly" },
 ];

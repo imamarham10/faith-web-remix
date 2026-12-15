@@ -21,6 +21,8 @@ export default [
   route("dhruva/delete-account", "routes/dhruva.delete-account.tsx"),
   route("terms", "routes/terms.tsx"),
   route("contact", "routes/contact.tsx"),
+  // Play's Account Deletion policy requires this reachable without the app.
+  route("delete-account", "routes/delete-account.tsx"),
   index("routes/home.tsx"),
   route("subscribe", "routes/subscribe.tsx"),
   route("settings", "routes/settings.tsx"),

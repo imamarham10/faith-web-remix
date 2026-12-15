@@ -233,6 +233,18 @@ export default function PrivacyPolicyPage() {
                   </li>
                 ))}
               </ul>
+              <p className="text-text-secondary text-sm leading-relaxed mt-4">
+                For step-by-step instructions on deleting your account — from
+                inside the app, or by email if you have already uninstalled it —
+                see{" "}
+                <Link
+                  to="/delete-account"
+                  className="text-primary hover:underline font-semibold"
+                >
+                  Delete Your Account
+                </Link>
+                .
+              </p>
             </div>
 
             {/* Cookies */}

@@ -267,6 +267,14 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  to="/delete-account"
+                  className="text-[0.8125rem] text-white/75 hover:text-white transition-colors duration-200"
+                >
+                  Delete Account
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/subscribe"
                   className={`inline-flex items-center gap-1.5 text-[0.8125rem] ${accentClass} hover:opacity-100 opacity-85 transition-opacity duration-200`}
                 >
