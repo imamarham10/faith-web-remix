@@ -1,4 +1,5 @@
 import { useState, useEffect, memo } from "react";
+import { cacheable, cacheHeaders, CACHE_DAILY } from "~/lib/cache";
 import { Link, useLoaderData } from "react-router";
 import {
   Clock,
@@ -138,14 +139,41 @@ export async function loader() {
     parse(festivalsRes),
   ]);
 
-  return {
-    panchang: panchang as PanchangToday | null,
-    featured: (Array.isArray(featured) ? featured : []) as FeaturedVerse[],
-    emotions: Array.isArray(emotions) ? emotions : [],
-    stories: Array.isArray(stories) ? stories : [],
-    festivals: Array.isArray(festivals) ? festivals : [],
-  };
+  /**
+   * Nothing here varies by visitor: the panchang is resolved for a fixed
+   * DEFAULT_LOCATION, not the reader's, so every caller gets the same five
+   * payloads and the page belongs in the CDN.
+   *
+   * Ten minutes, not a day, because the content rotates daily and this is the
+   * page a returning reader lands on — a long window would show yesterday's
+   * panchang after the date rolls over.
+   *
+   * `ok` is checked against the parsed values *before* they are coerced to
+   * `[]`, because once coerced a failed fetch is indistinguishable from a
+   * legitimately empty list, and caching a half-empty home page for ten
+   * minutes is exactly what this guard is for.
+   */
+  const ok =
+    panchang !== null &&
+    featured !== null &&
+    emotions !== null &&
+    stories !== null &&
+    festivals !== null;
+
+  return cacheable(
+    {
+      panchang: panchang as PanchangToday | null,
+      featured: (Array.isArray(featured) ? featured : []) as FeaturedVerse[],
+      emotions: Array.isArray(emotions) ? emotions : [],
+      stories: Array.isArray(stories) ? stories : [],
+      festivals: Array.isArray(festivals) ? festivals : [],
+    },
+    ok,
+    CACHE_DAILY,
+  );
 }
+
+export const headers = cacheHeaders;
 
 /* ---------- Meta ---------- */
 

@@ -1,4 +1,5 @@
 import { useState, useEffect, memo } from "react";
+import { cacheable, cacheHeaders, CACHE_DAILY } from "~/lib/cache";
 import type { Route } from "./+types/islam";
 import { Link, useLoaderData } from "react-router";
 import {
@@ -256,8 +257,35 @@ export async function loader() {
     }
   } catch {}
 
-  return { calendarToday, upcomingEvents, dailyName, emotions, dailyInspiration, dailyHadith };
+  /**
+   * Visitor-invariant: every value here is derived from today's date and
+   * fixed queries, never from the request, so one cached copy serves
+   * everyone.
+   *
+   * Ten minutes rather than a day because all six rotate daily — the hijri
+   * date, the name, the hadith and the inspiration all change at the date
+   * rollover, and a long window would serve yesterday's past it.
+   *
+   * Each of the six is built in its own try/catch and falls back to a null or
+   * an empty list, so a partial outage renders a page with silent holes in it.
+   * That page must not be cached: `ok` requires all six to have arrived.
+   */
+  const ok =
+    calendarToday !== null &&
+    upcomingEvents.length > 0 &&
+    dailyName !== null &&
+    emotions.length > 0 &&
+    dailyInspiration !== null &&
+    dailyHadith !== null;
+
+  return cacheable(
+    { calendarToday, upcomingEvents, dailyName, emotions, dailyInspiration, dailyHadith },
+    ok,
+    CACHE_DAILY,
+  );
 }
+
+export const headers = cacheHeaders;
 
 export default function Home() {
   const loaderData = useLoaderData<typeof loader>();
