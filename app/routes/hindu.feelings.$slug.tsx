@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { cacheable, cacheHeaders } from "~/lib/cache";
 import { Link, useLoaderData, useParams } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { ArrowLeft, AlertTriangle, BookOpen, Loader2, Sparkles } from "lucide-react";
@@ -40,17 +41,20 @@ interface HinduEmotionDetail {
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
-  if (!params.slug) return { emotion: null };
+  if (!params.slug) return cacheable({ emotion: null }, false);
   try {
     const res = await fetch(`${API_BASE}/api/v1/hindu/feelings/${params.slug}?lang=en`);
-    if (!res.ok) return { emotion: null };
+    if (!res.ok) return cacheable({ emotion: null }, false);
     const json = await res.json();
     const data = json.data || json;
-    return { emotion: data && data.id ? data : null };
+    const found = Boolean(data && data.id);
+    return cacheable({ emotion: found ? data : null }, found);
   } catch {
-    return { emotion: null };
+    return cacheable({ emotion: null }, false);
   }
 }
+
+export const headers = cacheHeaders;
 
 // ---------- Meta ----------
 

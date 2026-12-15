@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { cacheable, cacheHeaders } from "~/lib/cache";
 import { Link, useParams, useLoaderData, useNavigate } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import {
@@ -46,18 +47,21 @@ interface StotraDetail {
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
-  if (!params.slug) return { stotra: null };
+  if (!params.slug) return cacheable({ stotra: null }, false);
   try {
     const res = await fetch(
       `${API_BASE}/api/v1/hindu/stotras/${params.slug}?lang=en`,
     );
-    if (!res.ok) return { stotra: null };
+    if (!res.ok) return cacheable({ stotra: null }, false);
     const json = await res.json();
-    return { stotra: json.data || json };
+    const stotra = json.data || json;
+    return cacheable({ stotra }, Boolean(stotra?.id));
   } catch {
-    return { stotra: null };
+    return cacheable({ stotra: null }, false);
   }
 }
+
+export const headers = cacheHeaders;
 
 // ---------- Meta ----------
 

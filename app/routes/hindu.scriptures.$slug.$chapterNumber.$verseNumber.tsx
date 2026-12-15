@@ -1,4 +1,5 @@
 import { Link, useLoaderData } from "react-router";
+import { cacheable, cacheHeaders } from "~/lib/cache";
 import type { LoaderFunctionArgs } from "react-router";
 import {
   AlertTriangle,
@@ -51,7 +52,7 @@ const GITA_VERSE_COUNTS: Record<number, number> = {
 
 // ---------- Loader (SSR, public data) ----------
 
-export async function loader({ params }: LoaderFunctionArgs): Promise<LoaderData> {
+export async function loader({ params }: LoaderFunctionArgs) {
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
   const { slug, chapterNumber, verseNumber } = params;
   const empty: LoaderData = {
@@ -65,7 +66,7 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<LoaderData
   const chapterNum = Number(chapterNumber);
   const verseNum = Number(verseNumber);
   if (!slug || !Number.isInteger(chapterNum) || !Number.isInteger(verseNum)) {
-    return empty;
+    return cacheable(empty, false);
   }
 
   try {
@@ -75,7 +76,7 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<LoaderData
       ),
       fetch(`${API_BASE}/api/v1/hindu/scriptures/texts/${slug}`),
     ]);
-    if (!res.ok) return empty;
+    if (!res.ok) return cacheable(empty, false);
     const json = await res.json();
     const chapter = json.data || json;
     let textName = "Bhagavad Gita";
@@ -89,7 +90,7 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<LoaderData
     }
     const verses: ChapterVerse[] = chapter?.verses || [];
     const verse = verses.find((v) => v.verseNumber === verseNum) || null;
-    if (!verse) return { ...empty, chapter };
+    if (!verse) return cacheable({ ...empty, chapter }, false);
 
     // Prev/next: within the chapter when possible, across chapter
     // boundaries using canonical counts (Gita only; other texts stop
@@ -109,7 +110,8 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<LoaderData
       next = { chapterNumber: chapterNum + 1, verseNumber: 1 };
     }
 
-    return {
+    return cacheable(
+      {
       verse,
       chapter: {
         chapterNumber: chapter.chapterNumber,
@@ -120,11 +122,15 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<LoaderData
       slug,
       prev,
       next,
-    };
+      },
+      true,
+    );
   } catch {
-    return empty;
+    return cacheable(empty, false);
   }
 }
+
+export const headers = cacheHeaders;
 
 // ---------- Meta ----------
 

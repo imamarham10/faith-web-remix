@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { cacheable, cacheHeaders } from "~/lib/cache";
 import { Link, useParams, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import {
@@ -29,18 +30,21 @@ interface HadithNavItem {
 export async function loader({ params }: LoaderFunctionArgs) {
   const API_BASE =
     import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
-  if (!params.hadithId) return { hadith: null };
+  if (!params.hadithId) return cacheable({ hadith: null }, false);
   try {
     const res = await fetch(
       `${API_BASE}/api/v1/islam/hadiths/${params.hadithId}`
     );
-    if (!res.ok) return { hadith: null };
+    if (!res.ok) return cacheable({ hadith: null }, false);
     const json = await res.json();
-    return { hadith: json.data || json };
+    const hadith = json.data || json;
+    return cacheable({ hadith }, Boolean(hadith?.id));
   } catch {
-    return { hadith: null };
+    return cacheable({ hadith: null }, false);
   }
 }
+
+export const headers = cacheHeaders;
 
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
   const hadith = data?.hadith as (Hadith & { book?: { name?: string } }) | null;

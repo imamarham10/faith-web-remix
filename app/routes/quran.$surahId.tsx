@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { cacheable, cacheHeaders } from "~/lib/cache";
 import { Link, useParams, useSearchParams, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import {
@@ -33,13 +34,13 @@ const SCRIPT_OPTIONS: { value: ScriptType; label: string }[] = [
 export async function loader({ params }: LoaderFunctionArgs) {
   const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
   const id = params.surahId;
-  if (!id) return { surah: null, verses: [] };
+  if (!id) return cacheable({ surah: null, verses: [], hasMore: false, totalVerses: 0 }, false);
   try {
     const res = await fetch(`${API_BASE}/api/v1/islam/quran/surah/${id}`);
-    if (!res.ok) return { surah: null, verses: [] };
+    if (!res.ok) return cacheable({ surah: null, verses: [], hasMore: false, totalVerses: 0 }, false);
     const json = await res.json();
     const data = json.data || json;
-    if (!data) return { surah: null, verses: [] };
+    if (!data) return cacheable({ surah: null, verses: [], hasMore: false, totalVerses: 0 }, false);
 
     const surah: Surah = {
       id: data.id || Number(id),
@@ -71,11 +72,13 @@ export async function loader({ params }: LoaderFunctionArgs) {
     const initialVerses = verses.slice(0, SSR_VERSE_LIMIT);
     const hasMore = verses.length > SSR_VERSE_LIMIT;
     const totalVerses = verses.length;
-    return { surah, verses: initialVerses, hasMore, totalVerses };
+    return cacheable({ surah, verses: initialVerses, hasMore, totalVerses }, true);
   } catch {
-    return { surah: null, verses: [], hasMore: false, totalVerses: 0 };
+    return cacheable({ surah: null, verses: [], hasMore: false, totalVerses: 0 }, false);
   }
 }
+
+export const headers = cacheHeaders;
 
 export default function SurahDetailPage() {
   const { surahId } = useParams();

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { cacheable, cacheHeaders } from "~/lib/cache";
 import { Link, useParams, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import {
@@ -15,16 +16,19 @@ import { JsonLd } from "~/components/JsonLd";
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
-  if (!params.id) return { dua: null };
+  if (!params.id) return cacheable({ dua: null }, false);
   try {
     const res = await fetch(`${API_BASE}/api/v1/islam/duas/${params.id}`);
-    if (!res.ok) return { dua: null };
+    if (!res.ok) return cacheable({ dua: null }, false);
     const json = await res.json();
-    return { dua: json.data || json };
+    const dua = json.data || json;
+    return cacheable({ dua }, Boolean(dua?.id));
   } catch {
-    return { dua: null };
+    return cacheable({ dua: null }, false);
   }
 }
+
+export const headers = cacheHeaders;
 
 export default function DuaDetailPage() {
   const { id } = useParams();

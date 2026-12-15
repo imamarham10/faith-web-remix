@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { cacheable, cacheHeaders } from "~/lib/cache";
 import { Link, useLoaderData, useNavigate, useParams, useSearchParams } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import {
@@ -75,7 +76,8 @@ const GITA_EXPECTED_VERSES: Record<number, number> = {
 export async function loader({ params }: LoaderFunctionArgs) {
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
   const { slug, chapterNumber } = params;
-  if (!slug || !chapterNumber) return { chapter: null, text: null };
+  if (!slug || !chapterNumber)
+    return cacheable({ chapter: null, text: null }, false);
 
   const get = async (path: string) => {
     try {
@@ -93,11 +95,17 @@ export async function loader({ params }: LoaderFunctionArgs) {
     get(`/api/v1/hindu/scriptures/texts/${slug}`),
   ]);
 
-  return {
-    chapter: chapter && chapter.chapterNumber != null ? (chapter as Chapter) : null,
-    text: text && text.slug ? (text as TextDetail) : null,
-  };
+  const resolved = chapter && chapter.chapterNumber != null ? (chapter as Chapter) : null;
+  return cacheable(
+    {
+      chapter: resolved,
+      text: text && text.slug ? (text as TextDetail) : null,
+    },
+    Boolean(resolved),
+  );
 }
+
+export const headers = cacheHeaders;
 
 // ---------- Meta ----------
 

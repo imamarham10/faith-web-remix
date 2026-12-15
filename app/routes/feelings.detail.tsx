@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { cacheable, cacheHeaders } from "~/lib/cache";
 import { Link, useParams, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { ArrowLeft, Loader2, Sparkles, BookOpen, Share2, Copy, Check } from "lucide-react";
@@ -8,16 +9,19 @@ import { JsonLd } from "~/components/JsonLd";
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
-  if (!params.slug) return { emotion: null };
+  if (!params.slug) return cacheable({ emotion: null }, false);
   try {
     const res = await fetch(`${API_BASE}/api/v1/islam/feelings/${params.slug}`);
-    if (!res.ok) return { emotion: null };
+    if (!res.ok) return cacheable({ emotion: null }, false);
     const json = await res.json();
-    return { emotion: json.data || json };
+    const emotion = json.data || json;
+    return cacheable({ emotion }, Boolean(emotion?.id));
   } catch {
-    return { emotion: null };
+    return cacheable({ emotion: null }, false);
   }
 }
+
+export const headers = cacheHeaders;
 
 export default function EmotionDetail() {
   const { slug } = useParams();

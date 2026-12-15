@@ -8,6 +8,7 @@ import {
   Headphones,
 } from "lucide-react";
 import { JsonLd } from "~/components/JsonLd";
+import { cacheable, cacheHeaders } from "~/lib/cache";
 import { ShareVerseButton } from "~/components/share/ShareVerseButton";
 import { cardAttribution } from "~/components/share/attribution";
 import { ISLAM_OG_TAGS } from "~/utils/islamSeo";
@@ -43,20 +44,23 @@ export async function loader({ params }: LoaderFunctionArgs) {
   const surahId = Number(params.surahId);
   const verseNum = Number(params.verseNumber);
   if (!Number.isInteger(surahId) || !Number.isInteger(verseNum)) {
-    return { verse: null };
+    return cacheable({ verse: null }, false);
   }
   try {
     const res = await fetch(
       `${API_BASE}/api/v1/islam/quran/verse/${surahId}:${verseNum}`
     );
-    if (!res.ok) return { verse: null };
+    if (!res.ok) return cacheable({ verse: null }, false);
     const json = await res.json();
     const verse = json.data || json;
-    return { verse: verse?.id ? (verse as VerseData) : null };
+    const found = Boolean(verse?.id);
+    return cacheable({ verse: found ? (verse as VerseData) : null }, found);
   } catch {
-    return { verse: null };
+    return cacheable({ verse: null }, false);
   }
 }
+
+export const headers = cacheHeaders;
 
 // ---------- Meta ----------
 
