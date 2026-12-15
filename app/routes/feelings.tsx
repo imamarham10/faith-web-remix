@@ -123,7 +123,7 @@ export default function Feelings() {
             {emotions.map((emotion, i) => (
               <Link
                 key={emotion.id}
-                to={`/feelings/${emotion.slug}`}
+                to={`/islam/feelings/${emotion.slug}`}
                 className="card-elevated p-6 flex flex-col items-center justify-center text-center gap-4 group min-h-[180px] hover:border-primary/30 transition-all border border-transparent"
                 style={{ animationDelay: `${i * 0.05}s` }}
               >

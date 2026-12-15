@@ -263,7 +263,7 @@ export default function HadithsPage() {
                 <span className="text-xs text-text-muted">{dailyHadith.book?.name}</span>
                 {dailyHadith.reference && <span className="text-xs text-text-muted">&bull; {dailyHadith.reference}</span>}
               </div>
-              <Link to={`/hadiths/${dailyHadith.id}`} className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
+              <Link to={`/islam/hadiths/${dailyHadith.id}`} className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
                 Read full hadith <ChevronRight size={14} />
               </Link>
             </div>
@@ -585,7 +585,7 @@ export default function HadithsPage() {
                       return (
                       <Link
                         key={hadith.id}
-                        to={`/hadiths/${hadith.id}`}
+                        to={`/islam/hadiths/${hadith.id}`}
                         className="card-elevated p-5 sm:p-6 flex flex-col gap-3 hover:border-primary/20 border border-transparent transition-all animate-fade-in-up group"
                         style={{ animationDelay: `${Math.min(i, 10) * 0.03}s` }}
                       >

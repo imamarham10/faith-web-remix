@@ -317,7 +317,7 @@ export default function DuasPage() {
                       {/* Read Dua Link */}
                       <div className="mt-auto pt-2">
                         <Link
-                          to={`/duas/${dua.id}`}
+                          to={`/islam/duas/${dua.id}`}
                           className="btn-primary w-full text-center text-sm"
                         >
                           Read Dua

@@ -930,7 +930,7 @@ export default function Home() {
             </Link>
           </div>
           <Link
-            to={`/hadiths/${dailyHadith.id}`}
+            to={`/islam/hadiths/${dailyHadith.id}`}
             className="card-elevated p-6 sm:p-8 block group hover:border-primary/20 border border-transparent transition-all"
           >
             <p

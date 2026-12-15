@@ -148,7 +148,7 @@ export default function QuranBookmarksPage() {
 
                   <div className="pt-3 border-t border-border-light">
                     <Link
-                      to={`/quran/${b.surahId}?verse=${b.verseNumber}`}
+                      to={`/islam/quran/${b.surahId}?verse=${b.verseNumber}`}
                       className="inline-flex items-center gap-1.5 text-primary text-sm font-medium hover:underline transition-colors"
                     >
                       <BookOpen size={14} />

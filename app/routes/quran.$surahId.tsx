@@ -708,11 +708,38 @@ export default function SurahDetailPage() {
               </div>
             )}
 
+            {/* Complete ayah index. The verse list above is SSR-capped at 30 and
+                lazy-loads the rest on scroll, so without this a crawler sees only
+                the first 30 ayah URLs of a 286-ayah surah — the remaining ~3,000
+                verse pages sitewide are in the sitemap but have no internal link. */}
+            {surah && surah.versesCount > 0 && (
+              <nav
+                aria-label={`All ayahs in Surah ${surah.nameTransliteration || surah.name}`}
+                className="mt-10 pt-6 border-t border-border-light"
+              >
+                <h2 className="text-sm font-semibold text-text mb-3">
+                  All {surah.versesCount} Ayahs
+                </h2>
+                <ul className="flex flex-wrap gap-1.5">
+                  {Array.from({ length: surah.versesCount }, (_, i) => i + 1).map((n) => (
+                    <li key={n}>
+                      <Link
+                        to={`/islam/quran/${surahId}/${n}`}
+                        className="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg border border-border-light px-2 py-1 text-xs text-text-secondary hover:border-primary/30 hover:text-primary transition-colors"
+                      >
+                        {n}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+
             {/* Navigation */}
             <div className="flex items-center justify-between mt-10 pt-6 border-t border-border-light">
               {prevSurah ? (
                 <Link
-                  to={`/quran/${prevSurah}`}
+                  to={`/islam/quran/${prevSurah}`}
                   className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
                 >
                   <ChevronLeft size={16} />
@@ -723,7 +750,7 @@ export default function SurahDetailPage() {
               )}
               {nextSurah ? (
                 <Link
-                  to={`/quran/${nextSurah}`}
+                  to={`/islam/quran/${nextSurah}`}
                   className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
                 >
                   Next Surah

@@ -61,7 +61,7 @@ export function FeelingsWidget() {
                 {feelings.map((feeling) => (
                     <Link
                         key={feeling.slug}
-                        to={`/feelings/${feeling.slug}`}
+                        to={`/islam/feelings/${feeling.slug}`}
                         className="flex items-center gap-3 p-3 rounded-xl bg-surface-hover hover:bg-primary/5 border border-transparent hover:border-primary/10 transition-all duration-300 group/item"
                     >
                         <span className="text-xl group-hover/item:scale-110 transition-transform">{feeling.icon}</span>

@@ -240,7 +240,7 @@ export default function QuranPage() {
                 {verseResults.map((verse, i) => (
                   <Link
                     key={`${verse.surahId || verse.surah_id}-${verse.verseNumber || verse.verse_number}-${i}`}
-                    to={`/quran/${verse.surahId || verse.surah_id}`}
+                    to={`/islam/quran/${verse.surahId || verse.surah_id}`}
                     className="card p-5 block hover:border-primary/20 transition-all"
                   >
                     <div className="flex items-center gap-2 mb-2">
@@ -320,7 +320,7 @@ export default function QuranPage() {
                 {filtered.map((surah) => (
                   <Link
                     key={surah.id}
-                    to={`/quran/${surah.id}`}
+                    to={`/islam/quran/${surah.id}`}
                     className="card p-4 sm:p-5 group flex items-center gap-4 hover:border-primary/20"
                   >
                     {/* Number */}
