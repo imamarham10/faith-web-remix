@@ -49,6 +49,15 @@ export interface ShareCardProps {
   attribution: string;
   /** Human reference, e.g. "Quran 2:153" or "Bhagavad Gita 2.47". */
   reference: string;
+  /**
+   * The page this verse lives on, printed on the card without its scheme.
+   *
+   * The card is the thing that travels, and it gets forwarded, screenshotted
+   * and re-saved far beyond the share sheet that first sent it. A share-sheet
+   * `url` is tappable but survives none of that, so the route back has to be
+   * part of the image itself — otherwise every onward hop is a dead end.
+   */
+  pageUrl: string;
 }
 
 const THEME: Record<
@@ -78,7 +87,15 @@ export const CARD_WIDTH = 540;
 
 export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
   function ShareCard(
-    { faith, scriptText, transliteration, translation, attribution, reference },
+    {
+      faith,
+      scriptText,
+      transliteration,
+      translation,
+      attribution,
+      reference,
+      pageUrl,
+    },
     ref,
   ) {
     const t = THEME[faith];
@@ -183,11 +200,12 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
             color: t.muted,
             fontSize: 11,
             fontWeight: 600,
-            letterSpacing: "0.08em",
+            letterSpacing: "0.04em",
             textAlign: "center",
+            wordBreak: "break-all",
           }}
         >
-          siraat.website
+          {pageUrl.replace(/^https?:\/\/(www\.)?/, "")}
         </p>
       </div>
     );

@@ -34,7 +34,11 @@ export interface ShareVerseButtonProps extends ShareCardProps {
   surface: "quran_verse" | "gita_verse" | "feeling";
   /** Filename stem for the downloaded PNG, e.g. "quran-2-153". */
   fileStem: string;
-  /** Canonical page URL, used for the WhatsApp fallback text only. */
+  /**
+   * Canonical page URL. Printed on the card, offered to the share sheet, and
+   * used for the WhatsApp fallback — see {@link ShareCardProps.pageUrl} for
+   * why it has to be on the image and not only in the share payload.
+   */
   pageUrl: string;
   className?: string;
   label?: string;
@@ -76,8 +80,35 @@ export function ShareVerseButton({
       if (!blob) throw new Error("the card produced no image");
       const file = new File([blob], `${fileStem}.png`, { type: "image/png" });
 
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: card.reference });
+      /*
+       * The link has to go with the image, or a share costs us the reader who
+       * receives it: they get scripture and no way back to the site.
+       *
+       * `text` is deliberately URL-free and the link is passed only as `url`.
+       * WhatsApp, Telegram and X auto-link any URL they find in the text, so
+       * putting it in both fields shows the recipient the same link twice.
+       * On Android the two are merged into the intent's EXTRA_TEXT anyway —
+       * that platform never populates a separate url field — so one link in
+       * one place is what actually arrives.
+       *
+       * Not every target accepts files *and* a url, and `canShare` rejects the
+       * whole payload when it cannot, so fall back to the image alone rather
+       * than lose the share. The card prints the URL for exactly this case.
+       */
+      const withLink = {
+        files: [file],
+        title: card.reference,
+        text: card.reference,
+        url: pageUrl,
+      };
+      const imageOnly = { files: [file], title: card.reference };
+
+      if (navigator.canShare?.(withLink)) {
+        await navigator.share(withLink);
+        track("share", { surface, reference: card.reference, method: "web_share" });
+        setState("done");
+      } else if (navigator.canShare?.(imageOnly)) {
+        await navigator.share(imageOnly);
         track("share", { surface, reference: card.reference, method: "web_share" });
         setState("done");
       } else {
@@ -111,7 +142,7 @@ export function ShareVerseButton({
         aria-hidden="true"
         style={{ position: "absolute", left: -99999, top: 0, pointerEvents: "none" }}
       >
-        <ShareCard ref={cardRef} {...card} />
+        <ShareCard ref={cardRef} {...card} pageUrl={pageUrl} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
