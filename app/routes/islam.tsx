@@ -869,7 +869,7 @@ export default function Home() {
 
               {/* Last read Quran / resume */}
               <Link
-                to={latestBookmark ? `/quran/${latestBookmark.surahId}?verse=${latestBookmark.verseNumber}` : "/islam/quran"}
+                to={latestBookmark ? `/islam/quran/${latestBookmark.surahId}?verse=${latestBookmark.verseNumber}` : "/islam/quran"}
                 className="card-elevated p-5 group hover:border-primary/20 transition-all"
               >
                 <div className="flex items-center justify-between mb-4">
