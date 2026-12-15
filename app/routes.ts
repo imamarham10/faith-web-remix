@@ -4,6 +4,8 @@ const REDIRECT = "routes/redirect-to-islam.tsx";
 
 export default [
   // Static / faith-neutral
+  // Per-page Open Graph images, mirroring each page's own path.
+  route("og/*", "routes/og.$.tsx"),
   route("sitemap.xml", "routes/sitemap[.]xml.ts"),
   route("sitemap-static.xml", "routes/sitemap-static[.]xml.ts"),
   route("sitemap-quran.xml", "routes/sitemap-quran[.]xml.ts"),

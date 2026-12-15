@@ -1,4 +1,5 @@
 import { Link, useLoaderData } from "react-router";
+import { withPageOgImage } from "~/utils/verseOg";
 import type { LoaderFunctionArgs } from "react-router";
 import {
   AlertCircle,
@@ -90,7 +91,7 @@ export function meta({
     { property: "og:url", content: url },
     { property: "og:type", content: "article" },
     { tagName: "link", rel: "canonical", href: url },
-    ...ISLAM_OG_TAGS,
+    ...withPageOgImage(ISLAM_OG_TAGS, `islam/quran/${params.surahId}/${params.verseNumber}`, `Quran ${ref} — ${surahName}`),
   ];
 }
 

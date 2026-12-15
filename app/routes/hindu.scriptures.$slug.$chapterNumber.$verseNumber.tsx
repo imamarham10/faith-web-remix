@@ -1,4 +1,5 @@
 import { Link, useLoaderData } from "react-router";
+import { withPageOgImage } from "~/utils/verseOg";
 import { cacheable, cacheHeaders } from "~/lib/cache";
 import type { LoaderFunctionArgs } from "react-router";
 import {
@@ -167,7 +168,7 @@ export function meta({
     { property: "og:url", content: url },
     { property: "og:type", content: "article" },
     { tagName: "link", rel: "canonical", href: url },
-    ...HINDU_OG_TAGS,
+    ...withPageOgImage(HINDU_OG_TAGS, `hindu/scriptures/${params.slug}/${c}/${v}`, `${textName} ${c}.${v}`),
   ];
 }
 
