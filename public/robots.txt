@@ -10,7 +10,19 @@ Disallow: /settings
 Disallow: /islam/quran/bookmarks
 Disallow: /hindu/scriptures/bookmarks
 
+# The index plus every child, listed individually and deliberately.
+# Google discovers sitemaps from robots.txt on every fetch, and as of
+# 2026-12-16 it had processed the index into exactly zero discovered pages
+# while knowing 36 of our ~34,900 URLs. Listing the children here gives each
+# one its own discovery route that does not depend on the index being read.
 Sitemap: https://www.siraat.website/sitemap.xml
+Sitemap: https://www.siraat.website/sitemap-static.xml
+Sitemap: https://www.siraat.website/sitemap-quran.xml
+Sitemap: https://www.siraat.website/sitemap-hadiths.xml
+Sitemap: https://www.siraat.website/sitemap-islam-misc.xml
+Sitemap: https://www.siraat.website/sitemap-gita.xml
+Sitemap: https://www.siraat.website/sitemap-ramayana.xml
+Sitemap: https://www.siraat.website/sitemap-hindu-misc.xml
 
 # AI search engine crawlers
 User-agent: GPTBot
