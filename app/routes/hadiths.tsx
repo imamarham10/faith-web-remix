@@ -7,15 +7,35 @@ import { JsonLd } from "~/components/JsonLd";
 import { PremiumGate, PremiumBadge } from "~/components/PremiumGate";
 import { useAuth } from "~/contexts/AuthContext";
 
-export async function loader() {
+/**
+ * `?book=<id>` is what makes this page crawlable.
+ *
+ * Until 2026-12-16 the collection cards were `<button onClick>`, so the only
+ * link in this page's server-rendered HTML was the daily hadith — one href,
+ * against 7,685 hadith URLs in `sitemap-hadiths.xml`. Googlebot had no route
+ * into the corpus at all: `/islam/quran` exposes 115 links and
+ * `/hindu/scriptures` 62, but this hub exposed 1. Selecting a collection now
+ * navigates to a real URL and the first page of that collection is fetched
+ * here, server-side, so the markup a crawler receives contains ~20 hadith
+ * links instead of none.
+ */
+export async function loader({ request }: { request: Request }) {
   const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
-  const [booksRes, dailyRes] = await Promise.allSettled([
+  const bookId = new URL(request.url).searchParams.get('book');
+
+  const [booksRes, dailyRes, hadithsRes] = await Promise.allSettled([
     fetch(`${API_BASE}/api/v1/islam/hadiths/books`),
     fetch(`${API_BASE}/api/v1/islam/hadiths/daily`),
+    bookId
+      ? fetch(`${API_BASE}/api/v1/islam/hadiths?bookId=${encodeURIComponent(bookId)}&page=1&limit=20`)
+      : Promise.resolve(null),
   ]);
 
   let books: unknown[] = [];
   let dailyHadith: unknown = null;
+  let initialHadiths: unknown[] = [];
+  let initialTotal = 0;
+  let initialTotalPages = 1;
 
   if (booksRes.status === 'fulfilled' && booksRes.value.ok) {
     const json = await booksRes.value.json();
@@ -25,8 +45,26 @@ export async function loader() {
     const json = await dailyRes.value.json();
     dailyHadith = json.data || json;
   }
+  // A premium collection answers 403 here. That is not an error for the page:
+  // the shell still renders, and the client re-requests with the user's token.
+  if (hadithsRes.status === 'fulfilled' && hadithsRes.value && hadithsRes.value.ok) {
+    const json = await hadithsRes.value.json();
+    const data = json.data || json;
+    if (data && Array.isArray(data.hadiths)) {
+      initialHadiths = data.hadiths;
+      initialTotal = data.total || 0;
+      initialTotalPages = data.totalPages || 1;
+    }
+  }
 
-  return { books, dailyHadith };
+  return {
+    books,
+    dailyHadith,
+    initialBookId: bookId,
+    initialHadiths,
+    initialTotal,
+    initialTotalPages,
+  };
 }
 
 function formatNumber(n: number): string {
@@ -34,16 +72,23 @@ function formatNumber(n: number): string {
 }
 
 export default function HadithsPage() {
-  const { books: loaderBooks, dailyHadith: loaderDailyHadith } = useLoaderData<typeof loader>();
+  const {
+    books: loaderBooks,
+    dailyHadith: loaderDailyHadith,
+    initialBookId,
+    initialHadiths,
+    initialTotal,
+    initialTotalPages,
+  } = useLoaderData<typeof loader>();
   const { isPremium } = useAuth();
 
   const [books] = useState<HadithBook[]>((loaderBooks as unknown as HadithBook[]) || []);
   const [dailyHadith] = useState<Hadith | null>((loaderDailyHadith as unknown as Hadith) || null);
-  const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
-  const [hadiths, setHadiths] = useState<Hadith[]>([]);
+  const [selectedBookId, setSelectedBookId] = useState<string | null>(initialBookId ?? null);
+  const [hadiths, setHadiths] = useState<Hadith[]>((initialHadiths as unknown as Hadith[]) || []);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(initialTotalPages || 1);
+  const [total, setTotal] = useState(initialTotal || 0);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
@@ -61,9 +106,44 @@ export default function HadithsPage() {
   const curated40 = books.filter(b => b.totalHadiths <= 100);
   const totalHadithsCount = books.reduce((sum, b) => sum + b.totalHadiths, 0);
 
+  // Which book the current `hadiths` state already holds because the loader
+  // supplied it. Without this the effect below would immediately re-fetch what
+  // the server just sent, flashing the list back to a skeleton on arrival.
+  const seededForRef = useRef<string | null>(initialBookId ?? null);
+
+  // `?book=` is the source of truth for the selection, so a Link click, a
+  // back button and a pasted URL all behave the same.
+  const firstSyncRef = useRef(true);
+  useEffect(() => {
+    if (!initialBookId) return;
+    seededForRef.current = initialBookId;
+    setSelectedBookId(initialBookId);
+    setHadiths((initialHadiths as unknown as Hadith[]) || []);
+    setTotal(initialTotal || 0);
+    setTotalPages(initialTotalPages || 1);
+    setPage(1);
+    // The cards used to select in place and scroll; they navigate now, so
+    // reproduce that. `preventScrollReset` on the Link stops the jump to top
+    // first. Skipped on the first paint — someone arriving on this URL from
+    // search should see the collection header, not be thrown past it.
+    if (firstSyncRef.current) {
+      firstSyncRef.current = false;
+      return;
+    }
+    setTimeout(() => {
+      hadithsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }, [initialBookId, initialHadiths, initialTotal, initialTotalPages]);
+
   // Fetch hadiths when a book is selected
   useEffect(() => {
     if (selectedBookId === null) return;
+    if (seededForRef.current === selectedBookId) {
+      // Already rendered from the loader; spend the request only on the
+      // *next* selection.
+      seededForRef.current = null;
+      return;
+    }
 
     const bookId = selectedBookId === 'all' ? undefined : selectedBookId;
     setLoading(true);
@@ -297,10 +377,11 @@ export default function HadithsPage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {majorBooks.map((book, i) => (
-                  <button
+                  <Link
                     key={book.id}
-                    onClick={() => selectBook(book.id)}
-                    className="card-elevated p-5 text-left hover:border-primary/20 border border-transparent transition-all animate-fade-in-up group"
+                    to={`/islam/hadiths?book=${book.id}`}
+                    preventScrollReset
+                    className="card-elevated p-5 text-left block hover:border-primary/20 border border-transparent transition-all animate-fade-in-up group"
                     style={{ animationDelay: `${i * 0.05}s` }}
                   >
                     <div className="flex items-start justify-between mb-3">
@@ -329,7 +410,7 @@ export default function HadithsPage() {
                         Browse &rarr;
                       </span>
                     </div>
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -343,10 +424,11 @@ export default function HadithsPage() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {curated40.map((book, i) => (
-                    <button
+                    <Link
                       key={book.id}
-                      onClick={() => selectBook(book.id)}
-                      className="card-elevated p-5 text-left hover:border-primary/20 border border-transparent transition-all animate-fade-in-up group"
+                      to={`/islam/hadiths?book=${book.id}`}
+                      preventScrollReset
+                      className="card-elevated p-5 text-left block hover:border-primary/20 border border-transparent transition-all animate-fade-in-up group"
                       style={{ animationDelay: `${i * 0.05}s` }}
                     >
                       <div className="flex items-start justify-between mb-2">
@@ -370,7 +452,7 @@ export default function HadithsPage() {
                           {book.totalHadiths} hadiths
                         </span>
                       </div>
-                    </button>
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -468,9 +550,10 @@ export default function HadithsPage() {
                         All
                       </button>
                       {books.slice(0, showAllBooks ? books.length : 6).map((book) => (
-                        <button
+                        <Link
                           key={book.id}
-                          onClick={() => setSelectedBookId(book.id)}
+                          to={`/islam/hadiths?book=${book.id}`}
+                          preventScrollReset
                           className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap flex items-center gap-1 ${
                             selectedBookId === book.id
                               ? "bg-primary text-white shadow-sm"
@@ -481,7 +564,7 @@ export default function HadithsPage() {
                         >
                           {book.name.replace('Sahih al-', '').replace('Sunan ', '').replace('Jami at-', '').replace('Muwatta Imam ', '').replace('40 Hadith ', '')}
                           {book.isPremium && !isPremium && <PremiumBadge />}
-                        </button>
+                        </Link>
                       ))}
                       {books.length > 6 && (
                         <button
