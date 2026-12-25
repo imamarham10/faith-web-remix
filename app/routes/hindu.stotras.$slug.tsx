@@ -41,6 +41,10 @@ interface StotraDetail {
   deityKey: string | null;
   category: { slug: string; name: string } | null;
   verses: StotraVerse[];
+  /** True when `verses` is only the opening preview of a premium stotra. */
+  locked?: boolean;
+  /** The real verse count; the gap from `verses.length` is what is withheld. */
+  totalVerseCount?: number;
 }
 
 // ---------- Loader (SSR) ----------
@@ -298,6 +302,27 @@ export default function StotraDetailPage() {
             {stotra.verses.map((verse) => (
               <VerseBlock key={verse.id} verse={verse} />
             ))}
+            {stotra.locked && (
+              /* The backend returns the opening verses rather than nothing, so
+                 the page has to say why it stopped — otherwise this reads as
+                 missing content instead of a wall. */
+              <div className="rounded-2xl bg-[#FAF1D9] border border-[#E8DCC4] p-8 text-center">
+                <h3 className="font-playfair text-lg font-bold text-[#3A0F18] mb-1">
+                  Siraat Plus
+                </h3>
+                <p className="text-sm text-[#6B5642] mb-4">
+                  {stotra.totalVerseCount
+                    ? `Showing ${stotra.verses.length} of ${stotra.totalVerseCount} verses.`
+                    : "Showing the opening verses."}
+                </p>
+                <Link
+                  to="/subscribe"
+                  className="inline-block px-5 py-2.5 rounded-full bg-[#6B1F2A] text-white text-sm font-semibold hover:bg-[#8B3344] transition-colors cursor-pointer"
+                >
+                  Read the full stotra
+                </Link>
+              </div>
+            )}
           </div>
         )}
       </div>
