@@ -153,7 +153,14 @@ interface ChapterAudio {
   name: string;
   language: string;
   credit: string | null;
-  url: string;
+  /**
+   * Null when `locked` — the backend withholds a premium narration's URL
+   * rather than dropping the track, so it stays visible and selectable and the
+   * player shows the wall instead of a gap.
+   */
+  url: string | null;
+  isPremium?: boolean;
+  locked?: boolean;
 }
 
 // ---------- Page ----------
@@ -636,16 +643,27 @@ function ChapterAudioBar({
   const [duration, setDuration] = useState(0);
   const [failed, setFailed] = useState(false);
 
+  const locked = track.locked === true || track.url === null;
+
   useEffect(() => {
     const el = audioRef.current;
     if (!el) return;
     setFailed(false);
     setCurrent(0);
+    // A locked track has no source to play; attempting it would fire onError
+    // and render this as "Audio unavailable", which blames the server for a
+    // paywall.
+    if (locked) {
+      el.pause();
+      setPlaying(false);
+      setBuffering(false);
+      return;
+    }
     el.play().catch(() => setPlaying(false));
     return () => {
       el.pause();
     };
-  }, [track.url]);
+  }, [track.url, locked]);
 
   const toggle = () => {
     const el = audioRef.current;
@@ -661,7 +679,7 @@ function ChapterAudioBar({
     <div className="fixed bottom-0 inset-x-0 z-40 bg-[#3A0F18]/97 backdrop-blur-xl border-t border-[#8B3344]/40 text-white shadow-[0_-8px_30px_rgba(58,15,24,0.35)]">
       <audio
         ref={audioRef}
-        src={track.url}
+        src={track.url ?? undefined}
         preload="metadata"
         onPlay={() => {
           setPlaying(true);
@@ -687,7 +705,7 @@ function ChapterAudioBar({
         <div className="flex items-center gap-3 sm:gap-4">
           <button
             onClick={toggle}
-            disabled={failed}
+            disabled={failed || locked}
             aria-label={playing ? "Pause" : "Play"}
             className="w-11 h-11 rounded-full bg-white text-[#6B1F2A] flex items-center justify-center shrink-0 hover:bg-[#FAF1D9] transition-colors disabled:opacity-40"
           >
@@ -704,7 +722,11 @@ function ChapterAudioBar({
             <div className="flex items-baseline justify-between gap-3 mb-1">
               <div className="flex items-center gap-2.5 min-w-0">
                 <p className="text-sm font-semibold truncate">
-                  {failed ? "Audio unavailable — please try again later" : chapterLabel}
+                  {locked
+                    ? "This narration is part of Siraat Plus"
+                    : failed
+                      ? "Audio unavailable — please try again later"
+                      : chapterLabel}
                 </p>
                 {tracks.length > 1 && (
                   <span className="flex items-center gap-1 shrink-0">
@@ -730,23 +752,34 @@ function ChapterAudioBar({
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-white/60 tabular-nums shrink-0">
-                {formatClock(current)} / {formatClock(duration)}
-              </p>
+              {!locked && (
+                <p className="text-[11px] text-white/60 tabular-nums shrink-0">
+                  {formatClock(current)} / {formatClock(duration)}
+                </p>
+              )}
             </div>
-            <input
-              type="range"
-              min={0}
-              max={duration || 0}
-              step={1}
-              value={Math.min(current, duration || 0)}
-              onChange={(e) => {
-                const el = audioRef.current;
-                if (el) el.currentTime = Number(e.target.value);
-              }}
-              aria-label="Seek"
-              className="w-full h-1 accent-[#E8D5A0] cursor-pointer"
-            />
+            {locked ? (
+              <Link
+                to="/subscribe"
+                className="inline-block text-[11px] font-semibold text-[#E8D5A0] underline underline-offset-2 hover:text-white transition-colors cursor-pointer"
+              >
+                Unlock with Siraat Plus
+              </Link>
+            ) : (
+              <input
+                type="range"
+                min={0}
+                max={duration || 0}
+                step={1}
+                value={Math.min(current, duration || 0)}
+                onChange={(e) => {
+                  const el = audioRef.current;
+                  if (el) el.currentTime = Number(e.target.value);
+                }}
+                aria-label="Seek"
+                className="w-full h-1 accent-[#E8D5A0] cursor-pointer"
+              />
+            )}
             <p className="text-[11px] text-white/55 truncate mt-0.5">
               {track.name}
               {track.credit ? ` · ${track.credit}` : ""}
