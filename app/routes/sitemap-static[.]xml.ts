@@ -1,7 +1,9 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { SITEMAP_PRODUCTION_URL, urlEntry, sitemapXml, xmlResponse } from "~/utils/sitemap.server";
+import { CONTENT_LAST_MODIFIED } from "~/utils/sitemap.server";
 
-const RELEASE_DATE = "2026-07-13";
+// Was a separate frozen date six weeks adrift from the index's own.
+const RELEASE_DATE = CONTENT_LAST_MODIFIED;
 
 const STATIC_PAGES: Array<{ path: string; lastmod: string; priority: string; changefreq: string }> = [
   { path: "/", lastmod: RELEASE_DATE, priority: "1.0", changefreq: "daily" },

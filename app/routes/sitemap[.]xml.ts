@@ -1,21 +1,25 @@
 import type { LoaderFunctionArgs } from "react-router";
-import { SITEMAP_PRODUCTION_URL } from "~/utils/sitemap.server";
+import {
+  CONTENT_LAST_MODIFIED,
+  SITEMAP_PRODUCTION_URL,
+} from "~/utils/sitemap.server";
 
 // Sitemap index — points at one sub-sitemap per content vertical. See
 // app/utils/sitemap.server.ts for why this replaced a single mega-sitemap.
-const SUB_SITEMAPS: Array<{ path: string; lastmod: string }> = [
-  { path: "/sitemap-static.xml", lastmod: "2026-08-28" },
-  { path: "/sitemap-quran.xml", lastmod: "2026-08-28" },
-  { path: "/sitemap-hadiths.xml", lastmod: "2026-08-28" },
-  { path: "/sitemap-islam-misc.xml", lastmod: "2026-08-28" },
-  { path: "/sitemap-gita.xml", lastmod: "2026-08-28" },
-  { path: "/sitemap-ramayana.xml", lastmod: "2026-08-28" },
-  { path: "/sitemap-hindu-misc.xml", lastmod: "2026-08-28" },
+const SUB_SITEMAPS: string[] = [
+  "/sitemap-static.xml",
+  "/sitemap-quran.xml",
+  "/sitemap-hadiths.xml",
+  "/sitemap-islam-misc.xml",
+  "/sitemap-gita.xml",
+  "/sitemap-ramayana.xml",
+  "/sitemap-hindu-misc.xml",
 ];
 
 export async function loader(_args: LoaderFunctionArgs) {
   const entries = SUB_SITEMAPS.map(
-    (s) => `  <sitemap>\n    <loc>${SITEMAP_PRODUCTION_URL}${s.path}</loc>\n    <lastmod>${s.lastmod}</lastmod>\n  </sitemap>`,
+    (path) =>
+      `  <sitemap>\n    <loc>${SITEMAP_PRODUCTION_URL}${path}</loc>\n    <lastmod>${CONTENT_LAST_MODIFIED}</lastmod>\n  </sitemap>`,
   );
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</sitemapindex>`;

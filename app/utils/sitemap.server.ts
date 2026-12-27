@@ -70,3 +70,21 @@ export async function withMemoryCache(key: string, generate: () => Promise<strin
   memoryCache.set(key, { xml, expires: now + MEMORY_CACHE_TTL_MS });
   return xml;
 }
+
+/// The last time the *content* these sitemaps describe actually changed.
+///
+/// One constant, because it was two: the index hardcoded `2026-08-28` and
+/// `sitemap-static` a separate `RELEASE_DATE` of `2026-07-13`, six weeks
+/// apart and both unmaintained. Two frozen dates disagreeing about the same
+/// corpus is worse than one, and neither moved when content shipped.
+///
+/// **Bump this when the corpus changes** — verses, translations, new
+/// sections — not on every deploy. `lastmod` is a claim that the content
+/// changed, and a date that advances on each build teaches Google to stop
+/// believing it, which costs exactly the recrawl priority the field exists
+/// to buy.
+///
+/// It is deliberately *not* `new Date()`. A sitemap that says "modified
+/// just now" on every fetch is the spammiest possible reading of this
+/// field.
+export const CONTENT_LAST_MODIFIED = "2026-08-28";
